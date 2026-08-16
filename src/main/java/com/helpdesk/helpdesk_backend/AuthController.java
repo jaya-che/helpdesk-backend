@@ -25,6 +25,7 @@ public class AuthController {
     @PostMapping("/register")
     public Map<String, String> register(@jakarta.validation.Valid @RequestBody User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setRole(User.Role.CUSTOMER);
         userRepository.save(user);
         String token = jwtUtil.generateToken(user.getEmail());
         return Map.of("token", token);

@@ -152,7 +152,7 @@ curl -X POST http://localhost:8080/api/tickets \
   -d '{"title":"Printer not working","description":"Office printer on 3rd floor won'"'"'t turn on"}'
 ```
 
-*(Screenshots of these requests in Postman can be added here.)*
+![Register request in Postman](img.png)
 
 ## Testing
 
