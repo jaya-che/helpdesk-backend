@@ -77,13 +77,15 @@ Three user roles exist: `CUSTOMER`, `SUPPORT_AGENT`, and `ADMIN`. All endpoints 
 
 ## Project Structure
 
+```
 src/main/java/com/helpdesk/helpdesk_backend/
-├── entity/ # JPA entities: User, Ticket, Comment
-├── repository/ # Spring Data JPA repositories
-├── service/ # Business logic
-├── controller/ # REST endpoints
-├── security/ # JWT auth (filter, util, config)
-└── exception/ # Global exception handling
+├── entity/        # JPA entities: User, Ticket, Comment
+├── repository/    # Spring Data JPA repositories
+├── service/       # Business logic
+├── controller/     # REST endpoints
+├── security/      # JWT auth (filter, util, config)
+└── exception/     # Global exception handling
+```
 ## API Endpoints
 
 | Method | Endpoint                        | Description                  |
