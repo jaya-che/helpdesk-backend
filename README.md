@@ -1,15 +1,32 @@
 # HelpDesk Backend API
 
-A RESTful backend for managing IT support tickets, built as a portfolio project to demonstrate backend fundamentals: authentication, layered architecture, validation, and testing — not a tutorial clone.
+## Problem & Solution
 
-## Features
+IT and support teams need a reliable way to track, assign, and resolve tickets — but many lightweight solutions either lack authentication, proper role separation, or any real data validation. This project is a RESTful backend that solves that: secure ticket creation and tracking, role-based access, threaded comments for context, and clean error handling — the kind of foundation a real support tool would be built on.
 
-- JWT-based authentication (register/login)
-- Role-based user accounts (Customer, Support Agent, Admin)
-- Full CRUD for support tickets, with status tracking (Open, In Progress, Resolved, Closed)
-- Threaded comments on tickets
-- Request validation with detailed field-level error messages
-- Unit-tested service layer (JUnit 5 + Mockito)
+Built as a portfolio project to demonstrate backend fundamentals done properly: authentication, layered architecture, validation, and testing — not a tutorial clone.
+
+## Architecture Overview
+
+The API follows a standard layered Spring Boot architecture:
+
+```
+Client (Postman / frontend)
+        │
+        ▼
+   Controller layer   →  handles HTTP requests, request/response mapping
+        │
+        ▼
+    Service layer      →  business logic (ticket status rules, comment filtering, etc.)
+        │
+        ▼
+  Repository layer      →  Spring Data JPA, talks to the database
+        │
+        ▼
+     PostgreSQL
+```
+
+Authentication is handled by a JWT filter (`JwtAuthFilter`) sitting in front of the controller layer — every request (except `/api/auth/**`) is intercepted, the token validated, and the authenticated user attached to the request context before it reaches a controller.
 
 ## Tech Stack
 
@@ -21,18 +38,52 @@ A RESTful backend for managing IT support tickets, built as a portfolio project 
 - Lombok
 - JUnit 5 / Mockito / AssertJ
 
+## Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    USER ||--o{ TICKET : creates
+    USER ||--o{ COMMENT : writes
+    TICKET ||--o{ COMMENT : has
+
+    USER {
+        Long id
+        String name
+        String email
+        String password
+        Role role
+    }
+    TICKET {
+        Long id
+        String title
+        String description
+        Category category
+        Priority priority
+        Status status
+        Date createdDate
+    }
+    COMMENT {
+        Long id
+        String message
+        Date createdDate
+    }
+```
+
+## Authentication & Roles
+
+Authentication is JWT-based. On register or login, the API returns a signed token (HS256, 10-hour expiry) that must be included on every subsequent request:
+
+Three user roles exist: `CUSTOMER`, `SUPPORT_AGENT`, and `ADMIN`. All endpoints except `/api/auth/**` require a valid token. (Role-based endpoint restrictions — e.g. only agents can update ticket status — are noted below as a planned improvement; currently any authenticated user can access any endpoint.)
+
 ## Project Structure
 
-```
 src/main/java/com/helpdesk/helpdesk_backend/
-├── entity/        # JPA entities: User, Ticket, Comment
-├── repository/    # Spring Data JPA repositories
-├── service/       # Business logic
-├── controller/     # REST endpoints
-├── security/      # JWT auth (filter, util, config)
-└── exception/     # Global exception handling
-```
-
+├── entity/ # JPA entities: User, Ticket, Comment
+├── repository/ # Spring Data JPA repositories
+├── service/ # Business logic
+├── controller/ # REST endpoints
+├── security/ # JWT auth (filter, util, config)
+└── exception/ # Global exception handling
 ## API Endpoints
 
 | Method | Endpoint                        | Description                  |
@@ -82,6 +133,25 @@ The API will be available at `http://localhost:8080`.
 ./mvnw test
 ```
 
+## Example Request (Postman / curl)
+
+**Register a user:**
+```bash
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Alice","email":"alice@example.com","password":"secret123"}'
+```
+
+**Create a ticket (with JWT):**
+```bash
+curl -X POST http://localhost:8080/api/tickets \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your-token-here>" \
+  -d '{"title":"Printer not working","description":"Office printer on 3rd floor won'"'"'t turn on"}'
+```
+
+*(Screenshots of these requests in Postman can be added here.)*
+
 ## Testing
 
 The service layer has unit test coverage using JUnit 5 and Mockito, with repositories mocked to isolate business logic from the database. Controller-level integration tests are planned as a future addition.
@@ -92,3 +162,4 @@ The service layer has unit test coverage using JUnit 5 and Mockito, with reposit
 - Replace `CommentService`'s in-memory filtering with a proper `findByTicketId` repository query
 - Pagination on list endpoints
 - Role-based endpoint authorization (currently any authenticated user can access any endpoint)
+- API documentation via Swagger/OpenAPI
