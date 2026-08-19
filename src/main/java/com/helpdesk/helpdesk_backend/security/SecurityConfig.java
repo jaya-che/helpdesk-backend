@@ -39,6 +39,13 @@ public class SecurityConfig {
                         // Public authentication endpoints
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // Swagger / OpenAPI
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
                         // ADMIN only - user management
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
 
@@ -54,7 +61,7 @@ public class SecurityConfig {
                                 "/api/tickets/*"
                         ).hasRole("ADMIN")
 
-                        // CUSTOMER, SUPPORT_AGENT and ADMIN can create tickets
+                        // All authenticated roles can create tickets
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/tickets"
@@ -74,7 +81,7 @@ public class SecurityConfig {
                                 "ADMIN"
                         )
 
-                        // All authenticated roles can add/view comments
+                        // All authenticated roles can access comments
                         .requestMatchers(
                                 "/api/tickets/*/comments/**"
                         ).hasAnyRole(
@@ -83,7 +90,6 @@ public class SecurityConfig {
                                 "ADMIN"
                         )
 
-                        // Anything else requires authentication
                         .anyRequest().authenticated()
                 )
 
