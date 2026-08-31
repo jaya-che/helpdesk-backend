@@ -458,3 +458,81 @@ Potential future extensions include:
 **Jaya**
 
 Backend portfolio project built with Java, Spring Boot and PostgreSQL.
+---
+
+## Docker
+
+The application is fully containerized using Docker and Docker Compose. The Spring Boot API and PostgreSQL database run as separate containers and communicate through a Docker network.
+
+### Architecture
+
+```text
+Client / Swagger UI
+        |
+        v
+Spring Boot REST API
+   (Port 8080)
+        |
+        v
+PostgreSQL Database
+   (Port 5432)
+```
+
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose
+
+Java, Maven, and PostgreSQL do not need to be installed separately when running the application with Docker.
+
+### Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+DB_PASSWORD=your_database_password
+JWT_SECRET=your_secure_jwt_secret
+```
+
+The `.env` file is excluded from Git and should never be committed.
+
+### Run with Docker
+
+Build and start the application and PostgreSQL database:
+
+```bash
+docker compose up -d --build
+```
+
+Check the running containers:
+
+```bash
+docker compose ps
+```
+
+Expected services:
+
+```text
+helpdesk-backend
+helpdesk-postgres
+```
+
+The PostgreSQL container includes a health check, and the backend waits for the database to become healthy before starting.
+
+### API Documentation
+
+Once the containers are running, Swagger UI is available at:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+From Swagger UI you can register/login users, obtain a JWT token, authorize requests, and test the protected ticket-management endpoints.
+
+### Stop the Application
+
+```bash
+docker compose down
+```
+
+PostgreSQL data is persisted using a Docker volume, so stopping and recreating the containers does not remove the stored application data.
