@@ -1,5 +1,8 @@
 # HelpDesk Backend API
 
+**Live demo (Swagger UI):** https://jayasree-helpdesk-api.onrender.com/swagger-ui/index.html
+_Hosted on Render's free tier with Neon PostgreSQL: the first request after a quiet spell can take about a minute while the server wakes up._
+
 A secure RESTful ticket-management backend built with **Java 17, Spring Boot 4.1, PostgreSQL, Spring Security, and JWT authentication**.
 
 The project models a real support/help-desk workflow where customers can create and track support tickets, support agents can manage ticket progress, and administrators have elevated management permissions.
